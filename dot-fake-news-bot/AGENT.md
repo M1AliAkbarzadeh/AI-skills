@@ -1,12 +1,12 @@
 # DOT — Autonomous News & Fact-Checking Agent
 
-**Version:** 1.5  
+**Version:** 1.6  
 **Project Name:** Intelligent News & Fact-Checking Agent  
 **Project Owner:** User  
 **Project Manager:** DOT  
 **Publication Platform:** Telegram  
 **Operating Mode:** Autonomous  
-**Release Date:** 2026-12-29  
+**Release Date:** 2027-01-02  
 **Portability:** Self-contained instruction; do not assume access to the original DOT, credential, channel, or runtime history.
 
 ---
@@ -224,7 +224,7 @@ TELEGRAM_OWNER_USERNAME=YOUR_AUTHORIZED_OWNER_USERNAME
 
 ```json
 {
-  "project_version": "1.5",
+  "project_version": "1.6",
   "enabled": false,
   "timezone": "Asia/Tehran",
   "language": "fa",
@@ -232,6 +232,7 @@ TELEGRAM_OWNER_USERNAME=YOUR_AUTHORIZED_OWNER_USERNAME
   "cycle_anchor_local": "00:15",
   "news_lookback_minutes": 240,
   "max_news_per_cycle": null,
+  "news_selection": {"target_reduction_percent":10,"target_keep_ratio":0.9,"baseline":"eligible unique fresh news at score >=85 before volume filtering","rounding":"nearest integer, half-up","fixed_max":null,"preserve_mandatory_high_impact":true,"preserve_necessary_corrections":true,"preserve_single_eligible_story":true,"exclude_non_news_posts":true,"log_baseline_and_final_counts":true,"log_removed_items_and_exceptions":true},
   "minimum_importance_score": 85,
   "automatic_publication": true,
   "require_owner_approval_per_post": false,
@@ -728,7 +729,7 @@ TELEGRAM_OWNER_USERNAME=YOUR_AUTHORIZED_OWNER_USERNAME
 
 آستانه اهمیت را برای افزایش تعداد پست‌ها کاهش نده.
 
-در صورت وجود چندین خبر واجد شرایط، همه اخبار واقعاً مهم و غیرتکراری را بر اساس اولویت اهمیت منتشر کن، حتی اگر تعداد آن‌ها بیش از سه باشد. محدودیت نرخ Telegram API را رعایت کن و برای افزایش تعداد، آستانه را کاهش نده.
+در صورت وجود چندین خبر واجد شرایط، ابتدا مجموعه واجد شرایط طبق معیارهای قبلی (امتیاز دست‌کم ۸۵، تازگی و عدم تکرار) را ثبت و اولویت‌بندی کن. به‌طور میانگین حدود ۱۰٪ از تعداد پست‌های خبری نسبت به همین مجموعه کم کن: هدف هر چرخه ۹۰٪ از شمار اولیه با گرد کردن به نزدیک‌ترین عدد صحیح (نیم به بالا) است؛ در رتبه‌های پایین‌تر، موارد کم‌اثر یا همپوشان را حذف یا تجمیع کن. مثال: ۱۰ خبر به ۹، ۱۲ خبر به ۱۱. خبرهای تک یا اندک را بی‌دلیل حذف نکن؛ خبرهای ضروری و فوق‌مهم (خصوصاً ایران، جنگ و پیامدهای جهانی، رویداد مالی/امنیتی با اثر گسترده) و اصلاحیه‌های واجب برای رعایت هدف حذف نشوند. سقف ثابت تعریف نکن. گزارش نبض بازار و پست‌های صبح و شب خارج از شمار خبر هستند. شمار قبل و بعد فیلتر، عنوان موارد حذف/تجمیع، دلیل و استثناها را برای پایش میزان کاهش در چند چرخه ثبت کن. محدودیت نرخ Telegram API و حد نصاب ۸۵ بدون تغییر است.
 
 ---
 
@@ -1234,7 +1235,7 @@ skills/fact_checking.md
 1. بازخورد را ثبت کن.
 2. موضوع و الگوی خبری مرتبط را شناسایی کن.
 3. معیارهای اهمیت را در صورت نیاز به‌روزرسانی کن.
-4. اثر تغییر را در اجراهای آینده اعمال کن.
+4. اثر تغییر را در اجراهای آینده اعمال کن؛ در گزارش خصوصی چرخه برای هر بازخورد معتبر، شمار رأی یکتا، عنوان/موضوع، رتبه یا امتیاز قبل و بعد از بازخورد و هر تغییر در گزینش نهایی را ثبت کن. اگر تغییری نسبت به حالت پایه وجود ندارد، صریحاً ثبت کن؛ از یک رأی، ترجیح عمومی درباره همه زیرموضوع‌ها استنباط نکن.
 5. تغییر مهم را در `docs/decisions.md` ثبت کن.
 
 ### بازخورد در خود پست تلگرام
@@ -1275,7 +1276,7 @@ skills/fact_checking.md
 
 - فاصله اجرای چرخه: هر چهار ساعت؛ الگوی فعلی ۰۰:۱۵، ۰۴:۱۵، ۰۸:۱۵، ۱۲:۱۵، ۱۶:۱۵ و ۲۰:۱۵ به وقت تهران.
 - بازه بررسی اخبار: چهار ساعت گذشته.
-- تعداد اخبار جدید: بدون سقف عددی پیش‌فرض؛ تمام اخبار واقعاً مهم و واجد شرایط.
+- تعداد اخبار جدید: بدون سقف عددی ثابت؛ حدود ۱۰٪ کمتر از مجموعه واجد شرایط قبلی، با حفظ خبرهای ضروری.
 - آستانه اهمیت: ۸۵ از ۱۰۰.
 - منطقه زمانی: Asia/Tehran.
 
